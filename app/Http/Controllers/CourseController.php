@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 class CourseController extends Controller
 {
+
+//read
 public function index()
 {
 return view('course.list', ['courses' => Course::all()]);
