@@ -1,3 +1,4 @@
+
 <x-layouts.app title="Students">
 
     <h1>Students</h1>
@@ -5,6 +6,15 @@
     <a href="{{ route('students.create') }}" class="btn">
         Create Student
     </a>
+
+    {{-- Step 3.5: Search input --}}
+    <div>
+        <input
+            type="text"
+            id="student-search"
+            placeholder="Search students..."
+        >
+    </div>
 
     <table>
         <thead>
@@ -17,33 +27,23 @@
             </tr>
         </thead>
 
-        <tbody>
-            @forelse($students as $student)
-                <tr>
-                    <td>{{ $student->id }}</td>
-                    <td>{{ $student->name }}</td>
-                    <td>{{ $student->email }}</td>
-                    <td>{{ $student->phone }}</td>
-
-                    <td>
-                        <a href="{{ route('students.show', $student) }}">
-                            View
-                        </a>
-
-                        <a href="{{ route('students.edit', $student) }}">
-                            Edit
-                        </a>
-
-                        <x-delete-form :action="route('students.destroy', $student)" />
-                    </td>
-                </tr>
-
-            @empty
-                <tr>
-                    <td colspan="5">No students found.</td>
-                </tr>
-            @endforelse
+        {{-- Step 3.4: Students loaded using Fetch API --}}
+        <tbody id="student-table-body">
+            {{-- JavaScript will add student rows here --}}
         </tbody>
     </table>
+
+    {{-- Step 3.6: Pagination controls --}}
+    <div>
+        <button type="button" id="student-previous" disabled>
+            Previous
+        </button>
+
+        <span id="student-page">Page 1</span>
+
+        <button type="button" id="student-next" disabled>
+            Next
+        </button>
+    </div>
 
 </x-layouts.app>

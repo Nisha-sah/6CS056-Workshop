@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -8,8 +10,38 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    public function data(Request $request)
+    {
+        $page = $request->input('page', 1);
+        $search = $request->input('search', '');
+        $perPage = 10;
+
+        $query = Student::query();
+
+        if ($search) {
+            $query = $query->where(
+                'name',
+                'like',
+                '%' . $search . '%'
+            );
+        }
+
+        $totalStudents = $query->count();
+
+        $lastPage = max(1, ceil($totalStudents / $perPage));
+
+        $students = $query->latest()
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => (int) $page,
+            'last_page' => $lastPage,
         ]);
     }
 
@@ -26,7 +58,10 @@ class StudentController extends Controller
 
         return redirect()
             ->route('students.index')
-            ->with('success', "Student {$student->name} created successfully!");
+            ->with(
+                'success',
+                "Student {$student->name} created successfully!"
+            );
     }
 
     public function show(Student $student)
