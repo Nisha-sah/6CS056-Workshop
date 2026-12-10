@@ -1,15 +1,58 @@
 <?php
 namespace App\Http\Controllers;
+
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Step 3.1: Return the Student view
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    // Step 3.3: Retrieve student data for search and pagination
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+        $page = max(1, (int) $request->input('page', 1));
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search students by name, email, or phone
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Count total matching students
+        $totalStudents = (clone $query)->count();
+
+        // Calculate total pages
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+        // Make sure requested page is valid
+        $page = min($page, $lastPage);
+
+        // Retrieve students for the current page
+        $students = $query
+            ->latest()
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get(['id', 'name', 'email', 'phone']);
+
+        // Return student data as JSON
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage
         ]);
     }
 

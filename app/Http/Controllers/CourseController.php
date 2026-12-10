@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Course;
@@ -16,6 +15,31 @@ class CourseController extends Controller
             : $request->user()->courses()->latest()->get();
 
         return view('course.list', ['courses' => $courses]);
+    }
+
+    // COURSE SEARCH
+    public function search(Request $request)
+    {
+        // Get the search term
+        $search = $request->input('search', '');
+
+        // Get the logged-in user
+        $user = $request->user();
+
+        // Admin can search all courses.
+        // Normal users can search only their own courses.
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        // Search courses by name
+        $courses = $query
+            ->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        // Return courses as JSON
+        return response()->json($courses);
     }
 
     public function create()
