@@ -1,64 +1,78 @@
 
 <x-layouts.app title="Students">
+    <div class="space-y-6">
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900">Students</h1>
+                <p class="mt-1 text-sm text-gray-600">View and manage student records.</p>
+            </div>
+            <a
+                href="{{ route('students.create') }}"
+                class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto"
+            >
+                Add Student
+            </a>
+        </header>
 
-    <h1>Students</h1>
+        <section class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <!-- Step 3.5: Student Search Input -->
+            <div class="border-b border-gray-200 p-4">
+                <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">
+                    Search Students
+                </label>
+                <input
+                    type="search"
+                    id="student-search"
+                    placeholder="Search by name, email, or phone..."
+                    class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:max-w-sm"
+                >
+            </div>
 
-    <!-- Create Student Button -->
-    <a href="{{ route('students.create') }}" class="btn">
-        Create Student
-    </a>
+            <!-- Students Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] text-left text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="whitespace-nowrap px-4 py-3 font-medium">ID</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-medium">Name</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-medium">Email</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-medium">Phone</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-medium">Actions</th>
+                        </tr>
+                    </thead>
 
-    <!-- Step 3.5: Student Search Input -->
-    <div class="form-group">
-        <label for="student-search">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search by name, email, or phone..."
-        >
-    </div>
+                    <!-- Step 3.4: Student Table Body -->
+                    <tbody id="student-table-body" class="divide-y divide-gray-200">
+                        <tr class="border-b border-gray-200">
+                            <td colspan="5" class="px-4 py-6 text-center text-sm text-gray-500">Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    <!-- Students Table -->
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+            <!-- Step 3.6: Pagination Controls -->
+            <div id="student-pagination" class="flex flex-col gap-3 border-t border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <button
+                    type="button"
+                    id="student-previous"
+                    class="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    disabled
+                >
+                    Previous
+                </button>
 
-        <!-- Step 3.4: Student Table Body -->
-        <tbody id="student-table-body">
-            <tr>
-                <td colspan="5">Loading students...</td>
-            </tr>
-        </tbody>
-    </table>
+                <span id="student-page" class="text-center text-sm text-gray-600">Page 1</span>
 
-    <!-- Step 3.6: Pagination Controls -->
-    <div id="student-pagination">
-
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-        >
-            Previous
-        </button>
-
-        <span id="student-page">Page 1</span>
-
-        <button
-            type="button"
-            id="student-next"
-            disabled
-        >
-            Next
-        </button>
-
+                <button
+                    type="button"
+                    id="student-next"
+                    class="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    disabled
+                >
+                    Next
+                </button>
+            </div>
+        </section>
     </div>
 
     <!-- Student JavaScript -->
@@ -164,8 +178,8 @@
                 console.error('Student loading error:', error);
 
                 studentTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="5">
+                    <tr class="border-b border-gray-200">
+                        <td colspan="5" class="px-4 py-6 text-center text-sm text-red-600">
                             Unable to load students. Please try again.
                         </td>
                     </tr>
@@ -180,26 +194,28 @@
 
             if (students.length === 0) {
                 return `
-                    <tr>
-                        <td colspan="5">No students found.</td>
+                    <tr class="border-b border-gray-200">
+                        <td colspan="5" class="px-4 py-6 text-center text-sm text-gray-500">No students found.</td>
                     </tr>
                 `;
             }
 
             return students.map(student => `
-                <tr>
-                    <td>${escapeHTML(student.id)}</td>
-                    <td>${escapeHTML(student.name)}</td>
-                    <td>${escapeHTML(student.email)}</td>
-                    <td>${escapeHTML(student.phone)}</td>
-                    <td>
-                        <a href="/students/${encodeURIComponent(student.id)}">
+                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHTML(student.id)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHTML(student.name)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHTML(student.email)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHTML(student.phone)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
+                        <div class="flex items-center gap-3">
+                        <a href="/students/${encodeURIComponent(student.id)}" class="font-medium text-blue-700 hover:text-blue-900">
                             View
                         </a>
 
-                        <a href="/students/${encodeURIComponent(student.id)}/edit">
+                        <a href="/students/${encodeURIComponent(student.id)}/edit" class="font-medium text-blue-700 hover:text-blue-900">
                             Edit
                         </a>
+                        </div>
                     </td>
                 </tr>
             `).join('');

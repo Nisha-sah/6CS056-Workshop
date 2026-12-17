@@ -1,9 +1,9 @@
 
 <?php
 
-use App\Http\Controllers\StudentController;
-use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
 // Home route
@@ -26,6 +26,10 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated routes
 Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return redirect()->route('students.index');
+    })->name('dashboard');
 
     // Course Search
     Route::get(
