@@ -1,84 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Edit Student</title>
-</head>
-<body>
-<h1>Edit Student</h1>
-@if($errors->any())
-<div>
-<h3>Please fix the following errors:</h3>
-<ul>
-@foreach($errors->all() as $error)
-<li>{{ $error }}</li>
-@endforeach
-</ul>
-</div>
-@endif
-<form
-action="/students/{{ $student->id }}"
-method="POST"
->
-25 / 33
-@csrf
-@method('PUT')
-<div>
-<label for="name">Name</label>
-<input
-type="text"
-id="name"
-name="name"
-value="{{ old('name', $student->name) }}"
->
-</div>
-<br>
-<div>
-<label for="email">Email</label>
-<input
-type="email"
-id="email"
-name="email"
-value="{{ old('email', $student->email) }}"
->
-</div>
-<br>
-<div>
-<label for="phone">Phone</label>
-<input
-type="text"
-id="phone"
-name="phone"
-value="{{ old('phone', $student->phone) }}"
-26 / 33
->
-</div>
-<br>
-<div>
-<label for="address">Address</label>
-<textarea
-id="address"
-name="address"
->{{ old('address', $student->address) }}</textarea>
-</div>
-<br>
-<div>
-<label for="date_of_birth">Date of Birth</label>
-<input
-type="date"
-id="date_of_birth"
-name="date_of_birth"
-value="{{ old('date_of_birth', $student->date_of_birth) }}"
->
-</div>
-<br>
-<button type="submit">
-Update Student
-</button>
-</form>
-<br>
-27 / 33
-<a href="/students">
-Back to Students
-</a>
-</body>
-</html>
+<x-layouts.app title="Edit Student">
+    <section class="mx-auto w-full max-w-2xl rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Edit Student</h1>
+        <form action="{{ route('students.update', $student) }}" method="POST" class="mt-6">
+            @csrf
+            @method('PUT')
+            @include('student._form', ['student' => $student])
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                <button
+                    type="submit"
+                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto"
+                >
+                    Update Student
+                </button>
+                <a
+                    href="{{ route('students.show', $student) }}"
+                    class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 sm:w-auto"
+                >
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+</x-layouts.app>
